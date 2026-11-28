@@ -17,12 +17,12 @@ spec:
         reloader.stakater.com/auto: "true"
       api:
         httpPort: 80
-        imageRepository: oci://ghcr.io/1password/connect-api
+        imageRepository: ghcr.io/1password/connect-api
         serviceMonitor:
           enabled: true
       credentialsName: onepassword-secret
       sync:
-        imageRepository: oci://ghcr.io/1password/connect-sync
+        imageRepository: ghcr.io/1password/connect-sync
     api:
       resources:
         cpu: 25m
