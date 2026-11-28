@@ -4,12 +4,11 @@ metadata:
   name: ceph-csi-driver
 spec:
   chart:
+    kind: OCIRepository
     spec:
-      kind: OCIRepository
-      spec:
-        ref:
-          tag: 1.1.0
-        url: oci://ghcr.io/home-operations/charts-mirror/ceph-csi-drivers
+      ref:
+        tag: 1.1.0
+      url: oci://ghcr.io/home-operations/charts-mirror/ceph-csi-drivers
   interval: 1h
   values:
     # Rook-compatible values, see
