@@ -110,6 +110,56 @@ url = "https://github.com/cli/cli/releases/download/v2.105.0/gh_2.105.0_macOS_am
 url_api = "https://api.github.com/repos/cli/cli/releases/assets/761188667"
 provenance = "github-attestations"
 
+[[tools."github:home-operations/flate"]]
+version = "0.8.0"
+backend = "github:home-operations/flate"
+specifiers = ["0.8.0"]
+
+[tools."github:home-operations/flate"."platforms.linux-arm64"]
+checksum = "sha256:4ae502e56054ee9c5019995554856c1f6f8f44b3f6fef087704b2d31c27ab9c6"
+url = "https://github.com/home-operations/flate/releases/download/v0.8.0/flate_0.8.0_linux_arm64.tar.gz"
+url_api = "https://api.github.com/repos/home-operations/flate/releases/assets/768879872"
+
+[tools."github:home-operations/flate"."platforms.linux-x64"]
+checksum = "sha256:76940fb6ff060e09a40e1a835fc9c5cd24e18fdd29e4e79382852821e0ac01c2"
+url = "https://github.com/home-operations/flate/releases/download/v0.8.0/flate_0.8.0_linux_amd64.tar.gz"
+url_api = "https://api.github.com/repos/home-operations/flate/releases/assets/768879874"
+
+[tools."github:home-operations/flate"."platforms.macos-arm64"]
+checksum = "sha256:b881cfbef651084d0c9b97c6c2d60103022b43a2caeddc1d06febf93c065dd7d"
+url = "https://github.com/home-operations/flate/releases/download/v0.8.0/flate_0.8.0_darwin_arm64.tar.gz"
+url_api = "https://api.github.com/repos/home-operations/flate/releases/assets/768879873"
+
+[tools."github:home-operations/flate"."platforms.macos-x64"]
+checksum = "sha256:cf78f16c81df6d399558a4e9db8cfc30d16bdf8f18647abd6e04e0e329982cc1"
+url = "https://github.com/home-operations/flate/releases/download/v0.8.0/flate_0.8.0_darwin_amd64.tar.gz"
+url_api = "https://api.github.com/repos/home-operations/flate/releases/assets/768879875"
+
+[[tools."github:home-operations/yayamlls"]]
+version = "0.3.3"
+backend = "github:home-operations/yayamlls"
+specifiers = ["0.3.3"]
+
+[tools."github:home-operations/yayamlls"."platforms.linux-arm64"]
+checksum = "sha256:cb73f2120b51df7eb15808b0398900b99586b68a3d9d3ef3cca2cc5a466e2cdd"
+url = "https://github.com/home-operations/yayamlls/releases/download/0.3.3/yayamlls_0.3.3_linux_arm64.tar.gz"
+url_api = "https://api.github.com/repos/home-operations/yayamlls/releases/assets/695237314"
+
+[tools."github:home-operations/yayamlls"."platforms.linux-x64"]
+checksum = "sha256:d715388dedd1b374a9357006c74703bbf72e807845b52d10784d72c477435954"
+url = "https://github.com/home-operations/yayamlls/releases/download/0.3.3/yayamlls_0.3.3_linux_amd64.tar.gz"
+url_api = "https://api.github.com/repos/home-operations/yayamlls/releases/assets/695237316"
+
+[tools."github:home-operations/yayamlls"."platforms.macos-arm64"]
+checksum = "sha256:d1023656da187e2317840daf80da4d409fa80467c1fa5bec12c05e66b5398000"
+url = "https://github.com/home-operations/yayamlls/releases/download/0.3.3/yayamlls_0.3.3_darwin_arm64.tar.gz"
+url_api = "https://api.github.com/repos/home-operations/yayamlls/releases/assets/695237317"
+
+[tools."github:home-operations/yayamlls"."platforms.macos-x64"]
+checksum = "sha256:c490e260118cd25421659a4ef20add17bc24601f3a7e47f9e1404b1f5a816a10"
+url = "https://github.com/home-operations/yayamlls/releases/download/0.3.3/yayamlls_0.3.3_darwin_amd64.tar.gz"
+url_api = "https://api.github.com/repos/home-operations/yayamlls/releases/assets/695237312"
+
 [[tools."github:oxc-project/oxc"]]
 version = "0.80.0"
 backend = "github:oxc-project/oxc"
