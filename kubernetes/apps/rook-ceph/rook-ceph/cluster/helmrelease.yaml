@@ -96,10 +96,10 @@ spec:
             csi.storage.k8s.io/fstype: ext4
             imageFeatures: layering,exclusive-lock,object-map,fast-diff,deep-flatten
             imageFormat: "2"
-    cephBlockPoolsVolumeSnapshotClass:
-      enabled: true
-      name: csi-ceph-blockpool
-      isDefault: true
+    # cephBlockPoolsVolumeSnapshotClass:
+    #   enabled: true
+    #   name: csi-ceph-blockpool
+    #   isDefault: true
     cephFileSystems:
       - name: ceph-filesystem
         spec:
@@ -141,10 +141,10 @@ spec:
             csi.storage.k8s.io/node-stage-secret-namespace: "{{ .Release.Namespace }}"
             csi.storage.k8s.io/provisioner-secret-name: rook-csi-cephfs-provisioner
             csi.storage.k8s.io/provisioner-secret-namespace: "{{ .Release.Namespace }}"
-    cephFileSystemVolumeSnapshotClass:
-      enabled: true
-      name: csi-ceph-filesystem
-      isDefault: false
+    # cephFileSystemVolumeSnapshotClass:
+    #   enabled: true
+    #   name: csi-ceph-filesystem
+    #   isDefault: false
     cephObjectStores:
       - name: ceph-objectstore
         spec:
