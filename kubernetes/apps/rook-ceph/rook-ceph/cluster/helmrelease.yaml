@@ -128,7 +128,8 @@ spec:
               requests:
                 cpu: 100m
                 memory: 1Gi
-              limits: 4Gi
+              limits:
+                memory: 4Gi
         storageClass:
           enabled: true
           name: ceph-filesystem
