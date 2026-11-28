@@ -46,6 +46,7 @@ shell = "bash -euo pipefail -c"
 config_roots = ["*"]
 
 [settings]
+all_compile = true
 lockfile_platforms = ["linux-x64", "linux-arm64", "macos-arm64", "macos-x64"]
 
 [hooks]
