@@ -101,14 +101,14 @@ spec:
           AUTHOR: zpeppler
         webhook:
           ALLOW_HOST_LIST: "*"
-      oauth:
-        - name: kanidm
-          provider: openidConnect
-          autoDiscoverUrl: https://idm.fade-lab.com/oauth2/openid/forgejo/.well-known/openid-configuration
-          existingSecret: forgejo-kanidm-oauth2-credentials
-          groupClaimName: groups
-          adminGroup: sys-admin@idm.fade-lab.com
-          scopes: profile email groups
+          # oauth:
+          #   - name: kanidm
+          #     provider: openidConnect
+          #     autoDiscoverUrl: https://idm.fade-lab.com/oauth2/openid/forgejo/.well-known/openid-configuration
+          #     existingSecret: forgejo-kanidm-oauth2-credentials
+          #     groupClaimName: groups
+          #     adminGroup: sys-admin@idm.fade-lab.com
+          #     scopes: profile email groups
     extraContainerVolumeMounts:
       - name: signing-key
         mountPath: /data/signing
