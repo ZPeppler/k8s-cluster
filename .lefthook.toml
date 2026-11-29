@@ -42,9 +42,9 @@ stage_fixed = true
 [pre-commit.commands.format-yaml]
 glob = ["*.yaml", "*.yml"]
 exclude = [".mise/locks/**"]
-run = "oxfmt {staged_files}"
+run = "yamlfmt {staged_files}"
 stage_fixed = true
 
 [pre-commit.commands.zizmor]
-glob = [".github/workflows/*.yaml", ".github/actions/**/action.yaml"]
+glob = [".forgejo/workflows/*.yaml", ".forgejo/actions/**/action.yaml"]
 run = "zizmor --offline {staged_files}"

@@ -1,0 +1,23 @@
+---
+ignore: |
+  *.sops.*
+
+extends: default
+
+rules:
+  brackets:
+    max-spaces-inside: 1
+    min-spaces-inside: 0
+  comments:
+    require-starting-space: true
+    min-spaces-from-content: 1
+  indentation:
+    spaces: consistent
+    indent-sequences: consistent
+    check-multi-line-strings: false
+  line-length: disable
+  truthy:
+    allowed-values:
+      - "true"
+      - "false"
+      - "on"
