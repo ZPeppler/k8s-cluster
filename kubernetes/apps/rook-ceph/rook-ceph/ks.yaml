@@ -6,6 +6,7 @@ spec:
   commonMetadata:
     labels:
       app.kubernetes.io/name: rook-ceph
+  patches: []
   interval: 1h
   path: ./kubernetes/apps/rook-ceph/rook-ceph/app
   prune: true
@@ -50,6 +51,7 @@ spec:
       failed: status.phase == 'FAILURE'
       current: status.phase == 'REEADY'
   interval: 1h
+  patches: []
   path: ./kubernetes/apps/rook-ceph/rook-ceph/cluster
   prune: true
   sourceRef:
