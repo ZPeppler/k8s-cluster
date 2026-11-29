@@ -4,40 +4,10 @@ kind: HelmRelease
 metadata:
   name: flux-operator
 spec:
-  chart:
+  chartRef:
     kind: OCIRepository
-    spec:
-      ref:
-        tag: 0.64.0
-      url: oci://ghcr.io/controlplaneio-fluxcd/charts/flux-operator
+    name: flux-operator
   interval: 1h
-  valuesFrom:
-    - kind: Secret
-      name: flux-operator-kanidm-oauth2-credentials
-      valuesKey: secret
-      targetPath: web.config.authentication.oauth2.clientSecret
   values:
-    resources:
-      requests:
-        cpu: 10m
-        memory: 320Mi
-      limits:
-        cpu: 2000m
-        memory: 1Gi
     serviceMonitor:
       create: true
-    web:
-      config:
-        baseURL: https://flux.fade-lab.com
-        authentication:
-          type: OAuth2
-          oauth2:
-            provider: OIDC
-            clientID: flux-operator
-            issuerURL: https://idm.fade-lab.com/oauth2/openid/flux-operator
-            scopes:
-              - openid
-              - email
-              - profile
-              - groups
-              - offline_access

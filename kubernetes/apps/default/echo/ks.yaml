@@ -5,11 +5,15 @@ metadata:
   name: echo
 spec:
   interval: 1h
+  patches: []
   path: ./kubernetes/apps/default/echo/app
+  postBuild:
+    substituteFrom:
+      - name: cluster-secrets
+        kind: Secret
   prune: true
   sourceRef:
-    kind: OCIRepository
+    kind: GitRepository
     name: flux-system
     namespace: flux-system
   targetNamespace: default
-  wait: false

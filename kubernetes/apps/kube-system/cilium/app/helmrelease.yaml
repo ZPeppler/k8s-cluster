@@ -4,12 +4,9 @@ kind: HelmRelease
 metadata:
   name: cilium
 spec:
-  chart:
+  chartRef:
     kind: OCIRepository
-    spec:
-      ref:
-        tag: 1.20.5
-      url: oci://quay.io/cilium/charts/cilium
+    name: cilium
   interval: 1h
   values:
     autoDirectNodeRoutes: true
@@ -21,7 +18,7 @@ spec:
       # Required for pairing with Multus CNI
       exclusive: false
     cgroup:
-      automount:
+      autoMount:
         enabled: false
       hostRoot: /sys/fs/cgroup
     # The stable bond name is defined in talos/all/20-network-links.yaml.tpl
@@ -32,16 +29,8 @@ spec:
       enabled: true
     envoy:
       enabled: false
-    gatewayAPI:
-      enabled: false
     hubble:
-      enabled: true
-      relay:
-        enabled: true
-      ui:
-        enabled: true
-        standalone:
-          enabled: true
+      enabled: false
     ipam:
       mode: kubernetes
     ipv4NativeRoutingCIDR: "10.42.0.0/16"
@@ -54,6 +43,7 @@ spec:
     loadBalancer:
       algorithm: maglev
       mode: "dsr"
+      serviceTopology: true # spegel-registry relies on trafficDistribution: PreferSameNode
     localRedirectPolicies:
       enabled: true
     operator:

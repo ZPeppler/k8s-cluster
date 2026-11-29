@@ -4,12 +4,9 @@ kind: HelmRelease
 metadata:
   name: envoy-gateway
 spec:
-  chart:
+  chartRef:
     kind: OCIRepository
-    spec:
-      ref:
-        tag: 1.10.0
-      url: oci://mirror.gcr.io/envoyproxy/gateway-helm
+    name: envoy-gateway
   interval: 1h
   values:
     global:
@@ -17,7 +14,6 @@ spec:
     config:
       envoyGateway:
         provider:
-          type: Kubernetes
           kubernetes:
             deploy:
               type: GatewayNamespace
