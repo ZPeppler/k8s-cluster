@@ -29,7 +29,7 @@ talosctl = "1.14.7"
 yq = "4.54.3"
 zizmor = "1.33.1"
 
-[tasks.logs]
+[tasks.log]
 hide = true
 run = "gum log -t rfc3339 -s -l"
 
