@@ -14,6 +14,8 @@ spec:
   values:
     cephClusterSpec:
       cephConfig:
+        global:
+          mon_max_pg_per_osd: "300"
         mon:
           mon_cluster_log_level: info
       cleanupPolicy:
