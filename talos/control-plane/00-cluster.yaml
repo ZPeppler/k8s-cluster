@@ -22,31 +22,10 @@ kind: KubeAPIServerConfig
 certExtraSANs:
   - "127.0.0.1"
   - "192.168.1.250"
+  - "api-k8s.fade-lab.com"
 extraArgs:
   # https://kubernetes.io/docs/tasks/extend-kubernetes/configure-aggregation-layer/
   enable-aggregator-routing: "true"
----
-apiVersion: v1alpha1
-kind: KubeAuthenticationConfig
-configuration:
-  anonymous:
-    enabled: true
-    conditions:
-      - path: /livez
-      - path: /readyz
-      - path: /healthz
-  jwt:
-    - issuer:
-        url: https://idm.fade-lab.com/oauth2/openid/headlamp
-        audiences:
-          - headlamp
-      claimMappings:
-        username:
-          claim: preferred_username
-          prefix: "kanidm:"
-        groups:
-          claim: groups
-          prefix: "kanidm:"
 ---
 apiVersion: v1alpha1
 kind: KubeControllerManagerConfig

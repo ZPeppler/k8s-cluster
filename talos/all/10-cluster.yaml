@@ -2,6 +2,7 @@ machine:
   certSANs:
     - "127.0.0.1"
     - "192.168.1.250"
+    - "api-k8s.fade-lab.com"
 ---
 apiVersion: v1alpha1
 kind: KubeNetworkConfig
