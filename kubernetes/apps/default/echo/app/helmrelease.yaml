@@ -4,23 +4,20 @@ kind: HelmRelease
 metadata:
   name: echo
 spec:
-  chart:
+  chartRef:
     kind: OCIRepository
-    spec:
-      ref:
-        tag: 0.2.7
-      url: oci://ghcr.io/home-operations/charts/echo
+    name: echo
   interval: 1h
   values:
     replicaCount: 2
     config:
-      kubernetes: true
+      commandsEnabled: false
       trustedProxies:
         - "10.42.0.0/16"
     httpRoute:
       enabled: true
       hostnames:
-        - "{{ .Release.Name }}.fade-lab.com"
+        - "{{ .Release.Name }}.${SECRET_DOMAIN}"
       parentRefs:
         - name: envoy-external
           namespace: network

@@ -4,12 +4,13 @@ kind: Receiver
 metadata:
   name: flux-webhook
 spec:
-  type: generic-hmac
+  type: github
+  events: ["ping", "push"]
   secretRef:
     name: flux-webhook-token
   resources:
     - apiVersion: source.toolkit.fluxcd.io/v1
-      kind: OCIRepository
+      kind: GitRepository
       name: flux-system
       namespace: flux-system
     - apiVersion: kustomize.toolkit.fluxcd.io/v1

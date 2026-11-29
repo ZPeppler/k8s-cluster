@@ -4,12 +4,9 @@ kind: HelmRelease
 metadata:
   name: cloudflare-tunnel
 spec:
-  chart:
+  chartRef:
     kind: OCIRepository
-    spec:
-      ref:
-        tag: 5.3.0
-      url: oci://ghcr.io/bjw-s-labs/helm/app-template
+    name: cloudflare-tunnel
   interval: 1h
   values:
     controllers:
@@ -21,7 +18,7 @@ spec:
           app:
             image:
               repository: docker.io/cloudflare/cloudflared
-              tag: 2026.11.2
+              tag: 2026.11.1
             env:
               NO_AUTOUPDATE: true
               TUNNEL_METRICS: 0.0.0.0:8080
@@ -39,10 +36,6 @@ spec:
                   httpGet:
                     path: /ready
                     port: &port 8080
-                  initialDelaySeconds: 0
-                  periodSeconds: 10
-                  timeoutSeconds: 1
-                  failureThreshold: 3
               readiness: *probes
             securityContext:
               allowPrivilegeEscalation: false
@@ -72,10 +65,10 @@ spec:
         data:
           config.yaml: |-
             ingress:
-              - hostname: "*.fade-lab.com"
+              - hostname: "*.${SECRET_DOMAIN}"
                 originRequest:
                   http2Origin: true
-                  originServerName: external.fade-lab.com
+                  originServerName: external.${SECRET_DOMAIN}
                 service: https://envoy-external.{{ .Release.Namespace }}.svc.cluster.local:443
               - service: http_status:404
     persistence:

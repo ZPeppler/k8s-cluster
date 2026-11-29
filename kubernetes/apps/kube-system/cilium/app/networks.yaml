@@ -1,12 +1,26 @@
 ---
-apiVersion: cilium.io/v2alpha1
+apiVersion: cilium.io/v2
 kind: CiliumLoadBalancerIPPool
 metadata:
   name: pool
 spec:
   allowFirstLastIPs: "No"
+  # Only the gateway VIPs, and only for the gateway Services: handing out
+  # node_cidr addresses would let a new LoadBalancer Service claim (and
+  # announce) the router, a node or a DHCP client's IP, and an open pool
+  # would let it take a gateway VIP first. For your own LoadBalancer
+  # Services, add a second pool with a free range and no serviceSelector;
+  # existing ones lose their node_cidr address until it covers them.
+  serviceSelector:
+    matchExpressions:
+      - { key: io.kubernetes.service.namespace, operator: In, values: ["network"] }
+      - key: io.kubernetes.service.name
+        operator: In
+        values: ["envoy-external", "envoy-internal", "k8s-gateway"]
   blocks:
-    - cidr: "192.168.1.0/24"
+    - cidr: "192.168.1.251/32"
+    - cidr: "192.168.1.252/32"
+    - cidr: "192.168.1.253/32"
 ---
 apiVersion: cilium.io/v2alpha1
 kind: CiliumL2AnnouncementPolicy
@@ -16,6 +30,7 @@ spec:
   loadBalancerIPs: true
   # NOTE: interfaces might need to be set if you have more than one active NIC on your hosts
   # interfaces:
+  #   - ^bond[0-9]+
   #   - ^eno[0-9]+
   #   - ^eth[0-9]+
   nodeSelector:

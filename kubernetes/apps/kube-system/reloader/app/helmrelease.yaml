@@ -4,17 +4,14 @@ kind: HelmRelease
 metadata:
   name: reloader
 spec:
-  chart:
+  chartRef:
     kind: OCIRepository
-    spec:
-      ref:
-        tag: 2.2.21
-      url: oci://ghcr.io/stakater/charts/reloader
+    name: reloader
   interval: 1h
   values:
     fullnameOverride: reloader
     reloader:
       readOnlyRootFileSystem: true
+      reloadStrategy: annotations
       podMonitor:
         enabled: true
-        namespace: "{{ .Release.Namespace }}"
