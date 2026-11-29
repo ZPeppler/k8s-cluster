@@ -123,7 +123,7 @@ spec:
                   whenUnsatisfiable: DoNotSchedule
                   labelSelector:
                     matchLabels:
-                      app.kubernetes.io/name: ceph/mds
+                      app.kubernetes.io/name: rook-ceph-mds
                       app.kubernetes.io/part-of: ceph-filesystem
             priorityClassName: system-cluster-critical
             resources:
