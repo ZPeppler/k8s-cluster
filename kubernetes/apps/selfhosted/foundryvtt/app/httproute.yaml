@@ -13,5 +13,5 @@ spec:
   rules:
     - backendRefs:
         - name: foundryvtt
-          namespace: self-hosted
+          namespace: selfhosted
           port: 30000
