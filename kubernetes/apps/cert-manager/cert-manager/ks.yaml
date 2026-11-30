@@ -6,7 +6,7 @@ metadata:
 spec:
   interval: 1h
   patches: []
-  path: ./kubernetes/apps/cert-mananager/cert-manager/app
+  path: ./kubernetes/apps/cert-manager/cert-manager/app
   postBuild:
     substituteFrom:
       - name: cluster-secrets
@@ -16,4 +16,4 @@ spec:
     kind: GitRepository
     name: flux-system
     namespace: flux-system
-  targetNamespace: cert-mananager
+  targetNamespace: cert-manager
