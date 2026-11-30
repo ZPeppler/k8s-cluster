@@ -36,7 +36,7 @@ releases:
     needs: ["kube-system/coredns"]
 
   - name: cert-manager
-    namespace: cert-manager
+    namespace: security
     inherit:
       - template: default
     needs: ["kube-system/spegel"]
@@ -45,7 +45,7 @@ releases:
     namespace: flux-system
     inherit:
       - template: default
-    needs: ["cert-manager/cert-manager"]
+    needs: ["security/cert-manager"]
 
   - name: flux-instance
     namespace: flux-system
