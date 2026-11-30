@@ -18,7 +18,7 @@ spec:
       current: status.conditions.exists(e, e.type == 'Ready' && e.status == 'True')
   interval: 1h
   patches: []
-  path: ./kubernetes/apps/cert-manager/security/app
+  path: ./kubernetes/apps/security/cert-manager/app
   postBuild:
     substituteFrom:
       - name: cluster-secrets
