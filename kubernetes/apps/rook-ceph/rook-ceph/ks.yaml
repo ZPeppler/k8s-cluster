@@ -48,8 +48,8 @@ spec:
       current: status.ceph.health in ['HEALTH_OK', 'HEALTH_WARN']
     - apiVersion: ceph.rook.io/v1
       kind: CephObjectStore
-      failed: status.phase == 'FAILURE'
-      current: status.phase == 'READY'
+      failed: status.phase == 'Failure'
+      current: status.phase == 'Ready'
   interval: 1h
   patches: []
   path: ./kubernetes/apps/rook-ceph/rook-ceph/cluster
