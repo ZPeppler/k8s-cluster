@@ -11,5 +11,5 @@ spec:
   sourceRef:
     kind: ExternalArtifact
     name: echo
-    namespace: default
+    namespace: flux-system
   targetNamespace: default
