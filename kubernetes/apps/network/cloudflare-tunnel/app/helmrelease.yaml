@@ -4,9 +4,12 @@ kind: HelmRelease
 metadata:
   name: cloudflare-tunnel
 spec:
-  chartRef:
+  chart:
     kind: OCIRepository
-    name: cloudflare-tunnel
+    spec:
+      ref:
+        tag: 5.3.0
+      url: oci://ghcr.io/bjw-s-labs/helm/app-template
   interval: 1h
   values:
     controllers:
@@ -65,10 +68,10 @@ spec:
         data:
           config.yaml: |-
             ingress:
-              - hostname: "*.${SECRET_DOMAIN}"
+              - hostname: "*.fade-lab.com"
                 originRequest:
                   http2Origin: true
-                  originServerName: external.${SECRET_DOMAIN}
+                  originServerName: external.fade-lab.com
                 service: https://envoy-external.{{ .Release.Namespace }}.svc.cluster.local:443
               - service: http_status:404
     persistence:
