@@ -7,10 +7,6 @@ spec:
   interval: 1h
   patches: []
   path: ./kubernetes/apps/network/cloudflare-dns/app
-  postBuild:
-    substituteFrom:
-      - name: cluster-secrets
-        kind: Secret
   prune: true
   sourceRef:
     kind: ExternalArtifact
