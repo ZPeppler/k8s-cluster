@@ -7,13 +7,9 @@ spec:
   interval: 1h
   patches: []
   path: ./kubernetes/apps/default/echo/app
-  postBuild:
-    substituteFrom:
-      - name: cluster-secrets
-        kind: Secret
   prune: true
   sourceRef:
-    kind: GitRepository
-    name: flux-system
-    namespace: flux-system
+    kind: ExternalArtifact
+    name: echo
+    namespace: default
   targetNamespace: default
