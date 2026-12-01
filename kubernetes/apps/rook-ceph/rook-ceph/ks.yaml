@@ -1,26 +1,25 @@
 apiVersion: kustomize.toolkit.fluxcd.io/v1
 kind: Kustomization
 metadata:
-  name: rook-ceph
+  name: &app rook-ceph
 spec:
   commonMetadata:
     labels:
-      app.kubernetes.io/name: rook-ceph
+      app.kubernetes.io/name: *app
   patches: []
   interval: 1h
   path: ./kubernetes/apps/rook-ceph/rook-ceph/app
   prune: true
   sourceRef:
-    kind: GitRepository
-    name: flux-system
-    namespace: flux-system
+    kind: ExternalArtifact
+    name: *app
   targetNamespace: rook-ceph
   wait: true
 ---
 apiVersion: kustomize.toolkit.fluxcd.io/v1
 kind: Kustomization
 metadata:
-  name: rook-ceph-cluster
+  name: &app rook-ceph-cluster
 spec:
   commonMetadata:
     labels:
@@ -31,7 +30,7 @@ spec:
   healthChecks:
     - apiVersion: helm.toolkit.fluxcd.io/v2
       kind: HelmRelease
-      name: rook-ceph-cluster
+      name: *app
       namespace: rook-ceph
     - apiVersion: ceph.rook.io/v1
       kind: CephCluster
@@ -55,7 +54,6 @@ spec:
   path: ./kubernetes/apps/rook-ceph/rook-ceph/cluster
   prune: true
   sourceRef:
-    kind: GitRepository
-    name: flux-system
-    namespace: flux-system
+    kind: ExternalArtifact
+    name: rook-ceph
   targetNamespace: rook-ceph
