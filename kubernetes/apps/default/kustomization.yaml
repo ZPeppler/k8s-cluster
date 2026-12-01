@@ -4,8 +4,7 @@ kind: Kustomization
 namespace: default
 
 components:
-  - ../../components/sops
+  - ../../components/namespace
 
 resources:
-  - ./namespace.yaml
   - ./echo/ks.yaml
