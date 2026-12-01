@@ -1,24 +1,23 @@
 apiVersion: kustomize.toolkit.fluxcd.io/v1
 kind: Kustomization
 metadata:
-  name: ceph-csi-driver
+  name: &app ceph-csi-driver
 spec:
   commonMetadata:
     labels:
-      app.kubernetes.io/name: ceph-csi-driver
+      app.kubernetes.io/name: *app
   dependsOn:
     - name: rook-ceph
   healthChecks:
     - apiVersion: helm.toolkit.fluxcd.io/v2
       kind: HelmRelease
-      name: ceph-csi-driver
+      name: *app
       namespace: rook-ceph
   interval: 1h
   patches: []
   path: ./kubernetes/apps/rook-ceph/ceph-csi-driver/app
   prune: true
   sourceRef:
-    kind: GitRepository
-    name: flux-system
-    namespace: flux-system
+    kind: ExternalArtifact
+    name: *app
   targetNamespace: rook-ceph
