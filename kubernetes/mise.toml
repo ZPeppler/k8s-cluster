@@ -1,3 +1,19 @@
 [tasks.reconcile]
 description = "Force Flux to pull in changes from your Git repository"
 run = "flux --namespace flux-system reconcile kustomization flux-system --with-source"
+
+[tasks.apply-ks]
+description = "Apply local Flux kustomization"
+usage = '''
+arg "<ns>" help="Namespace of the Flux Kustomization"
+arg "<ks>" help="Name of Flux Kustomization (ks.yaml)"
+'''
+run = 'mise run //kubernetes:render-local-ks "$usage_ns" "$usage_ks" | kubectl apply --server-side --force-conflicts --field-manager=kustomize-controller -f -'
+
+[tasks.render-local-ks]
+hide = true
+usage = '''
+arg "<ns>"
+arg "<ks>"
+'''
+run = 'flate build ks --namespace "$usage_ns" --output yaml "$usage_ks"'
