@@ -4,5 +4,4 @@ namespace: selfhosted
 components:
   - ../../components/namespace
 resources:
-  - ./namespace.yaml
   - ./foundryvtt/ks.yaml
