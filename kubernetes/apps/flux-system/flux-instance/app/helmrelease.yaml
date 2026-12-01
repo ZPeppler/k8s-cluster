@@ -14,6 +14,13 @@ spec:
     instance:
       cluster:
         networkPolicy: false
+        size: medium
+      components:
+        - source-controller
+        - kustomize-controller
+        - helm-controller
+        - notification-controller
+        - source-watcher
       sync:
         kind: GitRepository
         url: "https://github.com/ZPeppler/k8s-cluster.git"
@@ -76,6 +83,17 @@ spec:
               group: kustomize.toolkit.fluxcd.io
               kind: Kustomization
               name: flux-system
+          - # Enable in-memory kustomization builds
+            patch: |-
+              - op: replace
+                path: /spec/template/spec/volumes/0
+                value:
+                  name: temp
+                  emptyDir:
+                    medium: Memory
+            target:
+              kind: Deployment
+              name: kustomize-controller
           - # Increase the number of workers
             patch: |
               - op: add
