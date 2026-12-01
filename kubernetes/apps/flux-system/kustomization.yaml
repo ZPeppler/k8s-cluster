@@ -9,5 +9,4 @@ components:
 resources:
   - ./artifactgenerator.yaml
   - ./namespace.yaml
-  - ./flux-instance/ks.yaml
   - ./flux-operator/ks.yaml
