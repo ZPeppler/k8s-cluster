@@ -5,6 +5,6 @@ metadata:
   name: cloudflare-tunnel
 spec:
   endpoints:
-    - dnsName: "external.${SECRET_DOMAIN}"
+    - dnsName: "external.fade-lab.com"
       recordType: CNAME
       targets: ["5766d1a6-3111-438f-bd89-9356cde74862.cfargotunnel.com"]

@@ -7,14 +7,9 @@ spec:
   interval: 1h
   patches: []
   path: ./kubernetes/apps/network/cloudflare-dns/app
-  postBuild:
-    substituteFrom:
-      - name: cluster-secrets
-        kind: Secret
   prune: true
   sourceRef:
-    kind: GitRepository
-    name: flux-system
-    namespace: flux-system
+    kind: ExternalArtifact
+    name: cloudflare-dns
   targetNamespace: network
   wait: true

@@ -7,13 +7,8 @@ spec:
   interval: 1h
   patches: []
   path: ./kubernetes/apps/network/envoy-gateway/app
-  postBuild:
-    substituteFrom:
-      - name: cluster-secrets
-        kind: Secret
   prune: true
   sourceRef:
-    kind: GitRepository
-    name: flux-system
-    namespace: flux-system
+    kind: ExternalArtifact
+    name: envoy-gateway
   targetNamespace: network
