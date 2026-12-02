@@ -7,7 +7,6 @@ components:
   - ../../components/namespace
 
 resources:
-  - ./namespace.yaml
   - ./cilium/ks.yaml
   - ./coredns/ks.yaml
   - ./metrics-server/ks.yaml
