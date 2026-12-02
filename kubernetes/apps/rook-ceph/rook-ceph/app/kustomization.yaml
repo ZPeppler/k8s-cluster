@@ -3,4 +3,4 @@ kind: Kustomization
 resources:
   - ./helmrelease.yaml
   # - ./grafanadashboard.yaml
-  # - ./externalsecret.yaml
+  - ./externalsecret.yaml

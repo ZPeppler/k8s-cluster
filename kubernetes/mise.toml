@@ -10,6 +10,14 @@ arg "<ks>" help="Name of Flux Kustomization (ks.yaml)"
 '''
 run = 'mise run //kubernetes:render-local-ks "$usage_ns" "$usage_ks" | kubectl apply --server-side --force-conflicts --field-manager=kustomize-controller -f -'
 
+[tasks.delete-ks]
+description = "Delete local Flux kustomization (KS)"
+usage = '''
+arg "<ns>" help="Namespace of the Flux Kustomization"
+arg "<ks>" help="Name of Flux Kustomization (ks.yaml)"
+'''
+run = 'mise run //kubernetes:render-local-ks "$usage_ns" "$usage_ks" | kubectl delete -f -'
+
 [tasks.render-local-ks]
 hide = true
 usage = '''
