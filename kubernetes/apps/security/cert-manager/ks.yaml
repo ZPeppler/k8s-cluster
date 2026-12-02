@@ -19,13 +19,8 @@ spec:
   interval: 1h
   patches: []
   path: ./kubernetes/apps/security/cert-manager/app
-  postBuild:
-    substituteFrom:
-      - name: cluster-secrets
-        kind: Secret
   prune: true
   sourceRef:
-    kind: GitRepository
-    name: flux-system
-    namespace: flux-system
+    kind: ExternalArtifact
+    name: cert-manager
   targetNamespace: security
