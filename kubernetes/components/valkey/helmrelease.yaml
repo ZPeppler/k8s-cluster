@@ -1,0 +1,142 @@
+---
+apiVersion: helm.toolkit.fluxcd.io/v2
+kind: HelmRelease
+metadata:
+  name: ${APP}-valkey
+spec:
+  chart:
+    kind: OCIRepository
+    spec:
+      ref:
+        tag: 5.3.0
+      url: oci://ghcr.io/bjw-s-labs/helm/app-template
+  interval: 30m
+  values:
+    controllers:
+      valkey:
+        type: deployment
+        pod:
+          automountServiceAccountToken: false
+          securityContext:
+            fsGroup: 1000
+            fsGroupChangePolicy: OnRootMismatch
+            runAsNonRoot: true
+            seccompProfile:
+              type: RuntimeDefault
+        replicas: 1
+        strategy: Recreate
+        containers:
+          server:
+            image:
+              repository: docker.io/valkey/valkey
+              tag: 9.2.1-alpine@sha256:3ad5a213cb1bc2fd4a113c89b6248a88655a6bf1dda69519d04e03cd3e3d2742
+            args:
+              - --bind
+              - 0.0.0.0
+              - --protected-mode
+              - "no"
+              - --dir
+              - /data
+              - --dbfilename
+              - dump.rdb
+              - --save
+              - "300 1"
+              - --appendonly
+              - "no"
+              - --maxmemory
+              - 512mb
+              - --maxmemory-policy
+              - noeviction
+            probes:
+              startup:
+                enabled: true
+                custom: true
+                spec:
+                  exec: &ping
+                    command:
+                      - /bin/sh
+                      - -ec
+                      - 'test "$(valkey-cli -h 127.0.0.1 ping)" = PONG'
+                  failureThreshold: 60
+                  periodSeconds: 5
+                  timeoutSeconds: 2
+              liveness:
+                enabled: true
+                custom: true
+                spec:
+                  exec: *ping
+                  periodSeconds: 10
+                  timeoutSeconds: 2
+              readiness:
+                enabled: true
+                custom: true
+                spec:
+                  exec: *ping
+                  periodSeconds: 5
+                  timeoutSeconds: 2
+            resources:
+              requests:
+                cpu: 25m
+                memory: 256Mi
+              limits:
+                memory: 768Mi
+            securityContext:
+              allowPrivilegeEscalation: false
+              capabilities:
+                drop:
+                  - ALL
+              readOnlyRootFilesystem: true
+              runAsGroup: 1000
+              runAsUser: 999
+          exporter:
+            image:
+              repository: docker.io/oliver006/redis_exporter
+              tag: v1.99.0@sha256:2c0cdc2452096b5af460d870e72fa6ee2ebb971780f443a616885685d2c0ebad
+            env:
+              REDIS_ADDR: redis://127.0.0.1:6379
+            resources:
+              requests:
+                cpu: 5m
+                memory: 16Mi
+              limits:
+                memory: 64Mi
+            securityContext:
+              allowPrivilegeEscalation: false
+              capabilities:
+                drop:
+                  - ALL
+              readOnlyRootFilesystem: true
+              runAsGroup: 59000
+              runAsUser: 59000
+    persistence:
+      data:
+        type: persistentVolumeClaim
+        accessMode: ReadWriteOnce
+        forceRename: ${APP}-valkey
+        size: 1Gi
+        storageClass: ceph-block
+        advancedMounts:
+          valkey:
+            server:
+              - path: /data
+      tmp:
+        type: emptyDir
+        globalMounts:
+          - path: /tmp
+    service:
+      valkey:
+        type: ClusterIP
+        controller: valkey
+        forceRename: ${APP}-valkey
+        ports:
+          redis:
+            port: 6379
+          metrics:
+            port: 9121
+    serviceMonitor:
+      valkey:
+        service:
+          identifier: valkey
+        endpoints:
+          - port: metrics
+            interval: 30s
