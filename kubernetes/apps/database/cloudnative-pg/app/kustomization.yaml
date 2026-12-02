@@ -4,3 +4,4 @@ resources:
   # - ./grafanadashboard.yaml
   # - ./grafanafolder.yaml
   - ./helmrelease.yaml
+  - ./obc.yaml
