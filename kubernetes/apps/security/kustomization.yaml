@@ -4,8 +4,7 @@ kind: Kustomization
 namespace: security
 
 components:
-  - ../../components/sops
+  - ../../components/namespace
 
 resources:
-  - ./namespace.yaml
   - ./cert-manager/ks.yaml
