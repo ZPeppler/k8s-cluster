@@ -26,6 +26,25 @@ for phase in Failed Pending Succeeded; do
 done
 '''
 
+[tasks.seed-cnpg]
+description = "Seed a new CNPG cluster object store prefix with initial base backup"
+confirm = "Seed the CNPG object store?"
+usage = '''
+arg "<ns>" help="Namespace of the Flux Kustomization"
+arg "<ks>" help="Name of Flux Kustomization (ks.yaml)"
+'''
+run = '''
+ns="${usage_ns?}"
+ks="${usage_ks?}"
+
+log() { mise run --quiet log "$@"; }
+fatal() { log fatal "$@"; exit 1; }
+
+manifest="$(mise run --quiet k8s:render-local-ks "${ns}" "${ks}")"
+
+
+'''
+
 [tasks.render-local-ks]
 hide = true
 usage = '''
