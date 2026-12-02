@@ -7,10 +7,6 @@ spec:
   interval: 1h
   patches: []
   path: ./kubernetes/apps/flux-system/flux-operator/app
-  postBuild:
-    substituteFrom:
-      - name: cluster-secrets
-        kind: Secret
   prune: true
   sourceRef:
     kind: ExternalArtifact
@@ -29,10 +25,6 @@ spec:
   interval: 1h
   patches: []
   path: ./kubernetes/apps/flux-system/flux-operator/instance
-  postBuild:
-    substituteFrom:
-      - name: cluster-secrets
-        kind: Secret
   prune: true
   sourceRef:
     kind: ExternalArtifact
