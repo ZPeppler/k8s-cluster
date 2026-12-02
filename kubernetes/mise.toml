@@ -36,13 +36,73 @@ arg "<ks>" help="Name of Flux Kustomization (ks.yaml)"
 run = '''
 ns="${usage_ns?}"
 ks="${usage_ks?}"
-
 log() { mise run --quiet log "$@"; }
 fatal() { log fatal "$@"; exit 1; }
+cnpg_cluster='select(.apiVersion | test("^postgresql[.]cnpg[.]io/")) | select(.kind == "Cluster")'
+cnpg_resource="clusters.postgresql.cnpg.io"
+cnpg_backup="backups.postgresql.cnpg.io"
 
-manifest="$(mise run --quiet k8s:render-local-ks "${ns}" "${ks}")"
+manifest="$(mise run //kubernetes:render-local-ks "${ns}" "${ks}")"
+cluster="$(yq -r "${cnpg_cluster} | .metadata.name" <<<"${manifest}")"
+[[ -n "${cluster}" ]] || fatal "No CNPG cluster rendered" namespace "${ns}" kustomization "${ks}"
+[[ "$(wc -l <<<"${cluster}")" -eq 1 ]] || fatal "Expected exactly one CNPG Cluster" namespace "${ns}" kustomization "${ks}"
 
+if kubectl -n "${ns}" get "${cnpg_resource}" "${cluster}" &>/dev/null; then
+  fatal "Cluster already exists, refusing to seed" namespace "${ns}" cluster "${cluster}"
+fi
 
+seed="${cluster}-seed"
+backup="${seed}-$(date +%s)"
+trap 'kubectl -n "${ns}" delete "${cnpg_resource}" "${seed}" --ignore-not-found --wait=true' EXIT
+
+log info "Applying object store and credentials" namespace "${ns}" cluster "${cluster}"
+ES="${cluster}-objectstore" yq -r '
+    select(
+      (.kind == "ObjectStore" and (.apiVersion | test("^barmancloud[.]cnprg[.]io/")))
+      or
+      (.kind == "ExternalSecret" and .metadata.name == strenv(ES))
+    )
+  ' <<<"${manifest}" \
+  | kubectl -n "${ns}" apply --server-side --force-conflicts --field-manager=kustomize-controller -f -
+kubectl -n "${ns}" wait externalsecret "${cluster}-objectstore" --for=condition=Ready --timeout=2m
+
+yq -r "${cnpg_cluster}" <<<"${manifest}" \
+  | SEED="${seed}" yq -r '
+      . as $c
+      | .metadata.name = strenv(SEED)
+      | .spec.instances = 1
+      | .spec.bootstrap = {"initdb": {
+          "database": $c.spec.bootstrap.recovery.database,
+          "owner": $c.spec.bootstrap.recovery.owner
+        }}
+      | del(.spec.externalClusters)
+    ' \
+  | kubectl -n "${ns}" apply --server-side --force-conflicts -f -
+
+kubectl -n "${ns}" wait "${cnpg_resource}/${seed}" --for=condition=Ready --timeout=10m
+
+BACKUP="${backup}" SEED="${seed}" yq -n '{
+    "apiVersion": "postgresql.cnpg.io/v1",
+    "kind": "Backup",
+    "metadata": {"name": strenv(BACKUP)},
+    "spec": {
+      "cluster": {"name": strenv(SEED)},
+      "method": "plugin",
+      "pluginConfiguration": {"name": "barman-cloud.cloudnative-pg.io"}
+    }
+  }' \
+  | kubectl -n "${ns}" apply --server-side -f -
+
+while true; do
+  phase="$(kubectl -n "${ns}" get "${cnpg_backup}" "${backup}" -o jsonpath='{.status.phase}')"
+  case "${phase}" in
+    completed) break ;;
+    failed) fatal "Backup failed" namespace "${ns}" backup "${backup}" ;;
+    *) log info "Waiting for backup..." backup "${backup}" phase "${phase:-pending}"; sleep 10 ;;
+  esac
+done
+
+log info "Object store seeded, push the branch and let Flux create the cluster" namespace "${ns}" cluster "${cluster}"
 '''
 
 [tasks.render-local-ks]
