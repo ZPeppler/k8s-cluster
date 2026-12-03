@@ -1,0 +1,10 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+namespace: dev
+components:
+  - ../../components/namespace
+resources:
+  # - ./astro/ks.yaml
+  - ./forgejo/ks.yaml
+  # - ./renovate/ks.yaml
+  # - ./toolbox/ks.yaml

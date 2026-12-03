@@ -1,0 +1,14 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+resources:
+  - ./backendtrafficpolicy.yaml
+  - ./cilium-ingress.yaml
+  - ./httproute.yaml
+  - ./externalsecret.yaml
+  - ./helmrelease.yaml
+configMapGenerator:
+  - name: forgejo-themes
+    files:
+      - ./resources/themes/theme-gruvbox-material.css
+generatorOptions:
+  disableNameSuffixHash: true
