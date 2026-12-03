@@ -1,0 +1,26 @@
+apiVersion: kustomize.toolkit.fluxcd.io/v1
+kind: Kustomization
+metadata:
+  name: &app headlamp
+spec:
+  commonMetadata:
+    labels:
+      app.kubernetes.io/name: *app
+  components:
+    - ../../../../components/kanidm
+  interval: 1h
+  patches: []
+  path: ./kubernetes/apps/observability/headlamp/app
+  postBuild:
+    substitute:
+      APP: *app
+      KANIDM_APP_ICON: https://cdn.jsdelivr.net/gh/selfhst/icons/svg/headlamp.svg
+      KANIDM_GROUP: k8s-admin
+      KANIDM_ORIGIN_HOST: *app
+      KANIDM_REDIRECT_PATH: oidc-callback
+  prune: true
+  sourceRef:
+    kind: ExternalArtifact
+    name: *app
+  targetNamespace: observability
+  wait: false
