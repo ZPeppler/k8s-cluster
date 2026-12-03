@@ -1,0 +1,248 @@
+apiVersion: helm.toolkit.fluxcd.io/v2
+kind: HelmRelease
+metadata:
+  name: &app ${APP}-anubis
+spec:
+  interval: 1h
+  chart:
+    kind: OCIRepository
+    spec:
+      ref:
+        tag: 5.3.0
+      url: oci://ghcr.io/bjw-s-labs/helm/app-template
+  values:
+    controllers:
+      anubis:
+        annotations:
+          reloader.stakater.com/auto: "true"
+        containers:
+          app:
+            image:
+              repository: ghcr.io/techarohq/anubis
+              tag: v1.28.2
+            env:
+              BIND: ":8080"
+              DIFFICULTY: '${ANUBIS_DIFFICULTY:="4"}'
+              ED25519_PRIVATE_KEY_HEX:
+                valueFrom:
+                  secretKeyRef:
+                    name: ${APP}-anubis-key
+                    key: ED25519_PRIVATE_KEY_HEX
+              METRICS_BIND: ":9090"
+              OG_EXPIRY_TIME: "24h"
+              OG_PASSTHROUGH: "true"
+              POLICY_FNAME: "/etc/anubis/policy.yaml"
+              SERVE_ROBOTS_TXT: "true"
+              TARGET: "${ANUBIS_TARGET}"
+            probes:
+              liveness: &probes
+                enabled: true
+                custom: true
+                spec:
+                  exec:
+                    command:
+                      - "anubis"
+                      - "--healthcheck"
+                  initialDelaySeconds: 1
+                  periodSeconds: 10
+              readiness: *probes
+            resources:
+              requests:
+                memory: 64Mi
+              limits:
+                memory: 256Mi
+            securityContext:
+              allowPrivilegeEscalation: false
+              capabilities:
+                drop:
+                  - ALL
+              runAsGroup: 1000
+              runAsNonRoot: true
+              runAsUser: 1000
+              seccompProfile:
+                type: RuntimeDefault
+      valkey:
+        type: deployment
+        pod:
+          automountServiceAccountToken: false
+          securityContext:
+            fsGroup: 1000
+            fsGroupChangePolicy: OnRootMismatch
+            runAsNonRoot: true
+            seccompProfile:
+              type: RuntimeDefault
+        replicas: 1
+        strategy: Recreate
+        containers:
+          server:
+            image:
+              repository: docker.io/valkey/valkey
+              tag: 9.2.1-alpine@sha256:3ad5a213cb1bc2fd4a113c89b6248a88655a6bf1dda69519d04e03cd3e3d2742
+            args:
+              - --bind
+              - 0.0.0.0
+              - --protected-mode
+              - "no"
+              - --dir
+              - /data
+              - --dbfilename
+              - dump.rdb
+              - --save
+              - "300 1"
+              - --appendonly
+              - "no"
+              - --maxmemory
+              - 512mb
+              - --maxmemory-policy
+              - noeviction
+            probes:
+              startup:
+                enabled: true
+                custom: true
+                spec:
+                  exec: &ping
+                    command:
+                      - /bin/sh
+                      - -ec
+                      - 'test "$(valkey-cli -h 127.0.0.1 ping)" = PONG'
+                  failureThreshold: 60
+                  periodSeconds: 5
+                  timeoutSeconds: 2
+              liveness:
+                enabled: true
+                custom: true
+                spec:
+                  exec: *ping
+                  periodSeconds: 10
+                  timeoutSeconds: 2
+              readiness:
+                enabled: true
+                custom: true
+                spec:
+                  exec: *ping
+                  periodSeconds: 5
+                  timeoutSeconds: 2
+            resources:
+              requests:
+                cpu: 25m
+                memory: 256Mi
+              limits:
+                memory: 768Mi
+            securityContext:
+              allowPrivilegeEscalation: false
+              capabilities:
+                drop:
+                  - ALL
+              readOnlyRootFilesystem: true
+              runAsGroup: 1000
+              runAsUser: 999
+          exporter:
+            image:
+              repository: docker.io/oliver006/redis_exporter
+              tag: v1.99.0@sha256:2c0cdc2452096b5af460d870e72fa6ee2ebb971780f443a616885685d2c0ebad
+            env:
+              REDIS_ADDR: redis://127.0.0.1:6379
+            resources:
+              requests:
+                cpu: 5m
+                memory: 16Mi
+              limits:
+                memory: 64Mi
+            securityContext:
+              allowPrivilegeEscalation: false
+              capabilities:
+                drop:
+                  - ALL
+              readOnlyRootFilesystem: true
+              runAsGroup: 59000
+              runAsUser: 59000
+    configMaps:
+      policy:
+        suffix: policy
+        data:
+          policy.yaml: |-
+            bots:
+              - name: allow-git-smart-http
+                action: ALLOW
+                expression: path.matches("^/[^/]+/[^/]+/(info/refs|git-upload-pack|git-receive-pack)$")
+              - name: allow-git-lfs
+                action: ALLOW
+                expression: path.matches("^/[^/]+/[^/]+/info/lfs/.*$")
+              - import: (data)/apps/gitea-rss-feeds.yaml
+              - import: (data)/clients/git.yaml
+              - import: (data)/clients/docker-client.yaml
+              - name: allow-api
+                path_regex: ^/api/.*
+                action: ALLOW
+              # ActivityPub federation: inbound from other instances + browser-origin AP fetches.
+              # Inert for non-federated apps (no client sends these paths/headers).
+              - name: allow-activitypub
+                action: ALLOW
+                expression:
+                  any:
+                    - path.startsWith("/.well-known/")
+                    - path.startsWith("/nodeinfo/")
+                    - path == "/inbox"
+                    - path == "/site_inbox"
+                    - path == "/actor"
+                    - path.endsWith("/inbox")
+                    - path.endsWith("/outbox")
+                    - '"Accept" in headers && (headers["Accept"].contains("application/activity+json") || headers["Accept"].contains("application/ld+json"))'
+                    - '"Content-Type" in headers && headers["Content-Type"].contains("application/activity+json")'
+              - import: (data)/meta/default-config.yaml
+            store:
+              backend: valkey
+              parameters:
+                url: "redis://${APP}-anubis-valkey.${NAMESPACE}.svc:6379?pool_size=100&idle_timeout=180s"
+    service:
+      anubis:
+        primary: true
+        controller: anubis
+        ports:
+          http:
+            port: 8080
+            protocol: HTTP
+          metrics:
+            port: 9090
+            protocol: HTTP
+      valkey:
+        type: ClusterIP
+        controller: valkey
+        forceRename: ${APP}-anubis-valkey
+        ports:
+          redis:
+            port: 6379
+          metrics:
+            port: 9121
+    serviceMonitor:
+      app:
+        endpoints:
+          - port: metrics
+            interval: 30s
+      valkey:
+        service:
+          identifier: valkey
+        endpoints:
+          - port: metrics
+            interval: 30s
+    persistence:
+      data:
+        type: persistentVolumeClaim
+        accessMode: ReadWriteOnce
+        forceRename: ${APP}-anubis-valkey
+        size: 1Gi
+        storageClass: ceph-block
+        advancedMounts:
+          valkey:
+            server:
+              - path: /data
+      tmp:
+        type: emptyDir
+        globalMounts:
+          - path: /tmp
+      policy:
+        type: configMap
+        identifier: policy
+        globalMounts:
+          - path: /etc/anubis
+            readOnly: true
