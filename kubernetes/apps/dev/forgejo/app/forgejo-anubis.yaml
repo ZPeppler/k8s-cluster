@@ -1,7 +1,7 @@
 apiVersion: helm.toolkit.fluxcd.io/v2
 kind: HelmRelease
 metadata:
-  name: &app ${APP}-anubis
+  name: forgejo-anubis
 spec:
   interval: 1h
   chart:
@@ -22,11 +22,11 @@ spec:
               tag: v1.28.2
             env:
               BIND: ":8080"
-              DIFFICULTY: '${ANUBIS_DIFFICULTY:="4"}'
+              DIFFICULTY: "4"
               ED25519_PRIVATE_KEY_HEX:
                 valueFrom:
                   secretKeyRef:
-                    name: ${APP}-anubis-key
+                    name: forgejo-anubis-key
                     key: ED25519_PRIVATE_KEY_HEX
               METRICS_BIND: ":9090"
               OG_EXPIRY_TIME: "24h"
@@ -193,7 +193,7 @@ spec:
             store:
               backend: valkey
               parameters:
-                url: "redis://${APP}-anubis-valkey.${NAMESPACE}.svc:6379?pool_size=100&idle_timeout=180s"
+                url: "redis://forgejo-anubis-valkey.dev.svc:6379?pool_size=100&idle_timeout=180s"
     service:
       anubis:
         primary: true
@@ -208,14 +208,16 @@ spec:
       valkey:
         type: ClusterIP
         controller: valkey
-        forceRename: ${APP}-anubis-valkey
+        forceRename: forgejo-anubis-valkey
         ports:
           redis:
             port: 6379
           metrics:
             port: 9121
     serviceMonitor:
-      app:
+      anubis:
+        service:
+          identifier: anubis
         endpoints:
           - port: metrics
             interval: 30s
@@ -229,7 +231,7 @@ spec:
       data:
         type: persistentVolumeClaim
         accessMode: ReadWriteOnce
-        forceRename: ${APP}-anubis-valkey
+        forceRename: forgejo-anubis-valkey
         size: 1Gi
         storageClass: ceph-block
         advancedMounts:

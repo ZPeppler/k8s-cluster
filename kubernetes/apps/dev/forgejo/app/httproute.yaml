@@ -12,7 +12,7 @@ spec:
   rules:
     - backendRefs:
         - kind: Service
-          name: forgejo-http
+          name: forgejo-anubis
           port: 3000
       filters:
         - type: CORS
