@@ -12,6 +12,7 @@ spec:
     - ../../../../components/cnpg/pg18
     - ../../../../components/storage
   interval: 1h
+  patches: []
   path: ./kubernetes/apps/selfhosted/apoci/app
   postBuild:
     substitute:
