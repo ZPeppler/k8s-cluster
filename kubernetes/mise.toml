@@ -36,7 +36,7 @@ arg "<ks>" help="Name of Flux Kustomization (ks.yaml)"
 run = '''
 ns="${usage_ns?}"
 ks="${usage_ks?}"
-log() { mise run --quiet log "$@"; }
+log() { mise run --quiet //:log "$@"; }
 fatal() { log fatal "$@"; exit 1; }
 cnpg_cluster='select(.apiVersion | test("^postgresql[.]cnpg[.]io/")) | select(.kind == "Cluster")'
 cnpg_resource="clusters.postgresql.cnpg.io"
@@ -58,7 +58,7 @@ trap 'kubectl -n "${ns}" delete "${cnpg_resource}" "${seed}" --ignore-not-found 
 log info "Applying object store and credentials" namespace "${ns}" cluster "${cluster}"
 ES="${cluster}-objectstore" yq -r '
     select(
-      (.kind == "ObjectStore" and (.apiVersion | test("^barmancloud[.]cnprg[.]io/")))
+      (.kind == "ObjectStore" and (.apiVersion | test("^barmancloud[.]cnpg[.]io/")))
       or
       (.kind == "ExternalSecret" and .metadata.name == strenv(ES))
     )
