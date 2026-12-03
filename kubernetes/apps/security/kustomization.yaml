@@ -9,4 +9,5 @@ components:
 resources:
   - ./cert-manager/ks.yaml
   - ./external-secrets/ks.yaml
+  - ./kaniop/ks.yaml
   - ./onepassword-connect/ks.yaml
