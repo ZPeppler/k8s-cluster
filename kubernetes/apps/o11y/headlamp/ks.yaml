@@ -10,7 +10,7 @@ spec:
     - ../../../../components/kanidm
   interval: 1h
   patches: []
-  path: ./kubernetes/apps/observability/headlamp/app
+  path: ./kubernetes/apps/o11y/headlamp/app
   postBuild:
     substitute:
       APP: *app
@@ -22,5 +22,5 @@ spec:
   sourceRef:
     kind: ExternalArtifact
     name: *app
-  targetNamespace: observability
+  targetNamespace: o11y
   wait: false
