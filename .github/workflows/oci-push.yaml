@@ -81,10 +81,10 @@ jobs:
   #         echo "Flux webhook response: HTTP ${HTTP_STATUS}"
   #         test "${HTTP_STATUS}" = "200"
 
-  status:
+  oci_push_status:
     if: ${{ !cancelled() }}
     needs:
-      - oci-push
+      - push-sign
     name: Build Success
     runs-on: ubuntu-26.04
     permissions: {}
