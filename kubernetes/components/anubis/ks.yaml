@@ -21,7 +21,7 @@ spec:
   retryInterval: 2m
   sourceRef:
     kind: ExternalArtifact
-    name: ${APP}-anubis
+    name: anubis
   targetNamespace: ${NAMESPACE:=${APP}}
   timeout: 5m
   wait: false
