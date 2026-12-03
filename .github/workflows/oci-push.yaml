@@ -1,0 +1,99 @@
+---
+name: Push OCI Artifact
+
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - kubernetes/**
+  workflow_dispatch:
+
+concurrency:
+  group: oci-push-${{ forgejo.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  push-sign:
+    runs-on: ubuntu-latest
+    env:
+      OCI_REPO: oci://registry.fade-lab.com/k8s-cluster
+      OCI_USER: registry
+      OCI_PASS: ${{ secrets.APOCI_SECRET_KEY }}
+    steps:
+      - name: Checkout
+        uses: https://data.forgejo.org/actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Push OCI Artifact
+        id: push
+        run: |
+          DIGEST_URL=$(flux push artifact \
+            ${OCI_REPO}:${{ github.sha }} \
+            --path=. \
+            --source=${FORGEJO_SERVER_URL}/${FORGEJO_REPOSITORY} \
+            --revision=${FORGEJO_REF_NAME}@sha1:${FORGEJO_SHA} \
+            --creds=${OCI_USER}:${OCI_PASS} \
+            --output json | \
+            jq -r '.repository + "@" + .digest')
+          echo "digest-url=$DIGEST_URL" >> "$FORGEJO_OUTPUT"
+        env:
+          FORGEJO_SERVER_URL: ${{ forgejo.server_url }}
+          FORGEJO_REPOSITORY: ${{ forgejo.repository }}
+          FORGEJO_REF_NAME: ${{ forgejo.ref_name }}
+          FORGEJO_SHA: ${{ forgejo.sha }}
+
+      - name: Tag mutable ref
+        if: forgejo.ref == 'refs/heads/main'
+        run: |
+          flux tag artifact ${OCI_REPO}:${FORGEJO_SHA} --tag main \
+            --creds=${OCI_USER}:${OCI_PASS}
+        env:
+          FORGEJO_SHA: ${{ forgejo.sha }}
+
+      - name: Sign OCI artifact
+        env:
+          COSIGN_KEY: ${{ secrets.COSIGN_PRIVATE_KEY }}
+          COSIGN_PASSWORD: ${{ secrets.COSIGN_PASSWORD }}
+          STEPS_PUSH_OUTPUTS_DIGEST_URL: ${{ steps.push.outputs.digest-url }}
+        run: |-
+          echo "${OCI_PASS}" \
+            | cosign login registry.fade-lab.com \
+            -u "${OCI_USER}" --password-stdin
+          cosign sign --yes \
+            --key env://COSIGN_KEY \
+            "${STEPS_PUSH_OUTPUTS_DIGEST_URL}"
+
+  # reconcile:
+  #   runs-on: ubuntu-latest
+  #   needs: push-sign
+  #   steps:
+  #     - name: Trigger FluxCD reconciliation
+  #       env:
+  #         WEBHOOK_TOKEN: ${{ secrets.FLUX_WEBHOOK_TOKEN }}
+  #         WEBHOOK_URL: ${{ secrets.FLUX_WEBHOOK_URL }}
+  #       run: |-
+  #         SIGNATURE=$(printf '{}' | openssl dgst -sha256 -r -hmac "${WEBHOOK_TOKEN}" | awk '{print $1}')
+  #         HTTP_STATUS=$(curl -s -o /dev/null -w '%{http_code}' -X POST "${WEBHOOK_URL}" -H 'Content-Type: application/json' -H "X-Signature: sha256=${SIGNATURE}" -d '{}')
+  #         echo "Flux webhook response: HTTP ${HTTP_STATUS}"
+  #         test "${HTTP_STATUS}" = "200"
+
+  status:
+    if: ${{ !cancelled() }}
+    needs:
+      - oci-push
+    name: Build Success
+    runs-on: ubuntu-26.04
+    permissions: {}
+    steps:
+      - name: Any jobs failed?
+        if: ${{ contains(needs.*.result, 'failure') || contains(needs.*.result, 'cancelled') }}
+        run: exit 1
+
+      - name: All jobs passed or skipped?
+        if: ${{ !(contains(needs.*.result, 'failure') || contains(needs.*.result, 'cancelled')) }}
+        env:
+          RESULTS: ${{ toJSON(needs.*.result) }}
+        run: echo "All jobs passed or skipped" && echo "$RESULTS"
