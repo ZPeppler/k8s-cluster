@@ -7,4 +7,5 @@ components:
   - ../../components/namespace
 
 resources:
+  - ./headlamp/ks.yaml
   - ./prometheus-operator-crds/ks.yaml
